@@ -37,8 +37,14 @@ async function request<T>(path: string, method: string, data?: Fields, jwt?: str
   return body;
 }
 
-function exclusive<T>(task: () => Promise<T>): Promise<T> {
-  return navigator.locks ? navigator.locks.request("stagetrack-session", task) : task();
+async function exclusive<T>(task: () => Promise<T>): Promise<T> {
+  if (navigator.locks) return await navigator.locks.request("stagetrack-session", task);
+  return task();
+}
+
+// Never retry a pending edit under a different account after another tab signed in.
+function subject(token: string): string {
+  return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
 }
 
 function renew() {
@@ -46,6 +52,10 @@ function renew() {
   pending ??= exclusive(async () => {
     if (version !== generation) throw new Error("Session fermée.");
     const result = await request<Access>("auth/refresh", "POST");
+    if (access && subject(access) !== subject(result.accessToken)) {
+      window.location.replace("/dashboard");
+      throw new Error("Le compte actif a changé.");
+    }
     access = result.accessToken;
   }).finally(() => { pending = undefined; });
   return pending;
