@@ -1,15 +1,21 @@
 # StageTrack
 
-Phase 01 du suivi de candidatures. Configuration locale sans authentification, à ne pas exposer sur Internet.
+Phase 02 · Authentification et profil personnel. Voir le [guide de sécurité et des API](docs/AUTHENTICATION.md).
+
+Sur une installation de phase 01, conserver les identifiants de la base. Ajouter uniquement la clé manquante au fichier local avant de redémarrer.
+
+```sh
+grep -q '^JWT_SECRET=.' .env || printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 32)" >> .env
+```
 
 ## Installation
 
 Installer Git, Docker avec Compose v2, OpenSSL et curl. Depuis la racine du dépôt, sur une copie neuve, générer une seule fois la configuration avec un shell Unix.
 
 ```sh
-git switch feature/phase-01-project-bootstrap
 umask 077
-sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
+sed -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" \
+    -e "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 32)|" .env.example > .env
 docker compose up -d --build
 docker compose logs -f backend
 ```
@@ -22,7 +28,7 @@ sh scripts/smoke.sh
 docker compose down
 ```
 
-Le script vérifie l’état UP, le rendu serveur et la migration V1. L’arrêt conserve le volume. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
+Le script vérifie l’état UP, le rendu serveur et les migrations V1 à V3. L’arrêt conserve le volume. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
 
 ## Développement avec PostgreSQL seul sous Docker
 
@@ -46,9 +52,19 @@ npm run build
 npm run dev
 ```
 
-Maven teste le contrat HTTP sans base. npm test vérifie les types. Exécuter aussi sh scripts/smoke.sh depuis la racine avec les trois services actifs.
+Maven teste les contrats HTTP sur H2 en mode PostgreSQL. npm test vérifie les types. Exécuter aussi sh scripts/smoke.sh depuis la racine avec les trois services actifs.
 
-Le profil dev active les traces Flyway. Le profil test cible une base distincte stagetrack_test à créer pour les tests avec base. Le profil prod masque les messages d’erreur. Choisir via SPRING_PROFILES_ACTIVE. DB_HOST vaut localhost par défaut et API_URL vaut http://localhost:8080. Compose définit leurs valeurs internes.
+Le profil dev active les traces Flyway. En dehors de Maven, le profil test cible une base distincte stagetrack_test à créer au préalable. Le profil prod masque les messages d’erreur. Choisir via SPRING_PROFILES_ACTIVE. DB_HOST vaut localhost par défaut et API_URL vaut http://localhost:8080. Compose définit leurs valeurs internes.
+
+Utiliser localhost pour les deux services. Ouvrir http://localhost:3000/register puis suivre le lien de connexion. Les tests navigateur créent des comptes de test. Utiliser une base de développement.
+
+```sh
+cd frontend
+npx playwright install chromium
+npm run e2e
+```
+
+Avec Chromium déjà installé, utiliser par exemple `CHROMIUM_PATH=/usr/bin/chromium npm run e2e`.
 
 ## Contribution
 
