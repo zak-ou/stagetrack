@@ -16,6 +16,7 @@ export default async function Home() {
         Vos candidatures,<br/><span className="text-teal-300">au même endroit.</span>
       </h1>
       <p className="text-slate-300">Votre espace de suivi de stages et d’emplois est en préparation.</p>
+      <div className="mt-8 flex items-center gap-6"><a href="/register" className="primary">Créer un compte</a><a href="/login">Se connecter</a></div>
       <div className="mt-12 flex gap-3 items-center border-t border-slate-800 pt-5 text-sm">
         <span className={`size-2 rounded-full ${online ? "bg-teal-300" : "bg-amber-400"}`}/>
         {online ? "API connectée" : "API indisponible"}
