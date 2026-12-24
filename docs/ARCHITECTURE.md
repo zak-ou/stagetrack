@@ -21,3 +21,15 @@ La page d’accueil conserve son appel de santé serveur. Les écrans de compte 
 Le module auth gère les identifiants, le filtrage, les JWT et la rotation. Le module user gère les utilisateurs et les mises à jour du profil. Les dépôts utilisent JdbcClient avec des requêtes paramétrées. Les migrations V2 et V3 créent les tables users et refresh_tokens dans stagetrack. Le verrou utilisateur sérialise le renouvellement avec les changements de mot de passe.
 
 Voir le [contrat des API](AUTHENTICATION.md).
+
+## Domaine de suivi
+
+Les modules company, contact, joboffer et application regroupent chacun le contrôleur, le service, le dépôt JdbcClient, le modèle de lecture et le DTO de saisie. Le mapper commun Inputs applique les PATCH partiels sur les seuls champs modifiables puis exécute Bean Validation. Les identifiants et horodatages système restent hors des DTO. Les lectures utilisent la projection de JdbcClient vers les records Java.
+
+Les migrations V4 à V8 ajoutent cinq tables. Les clés composites garantissent la cohérence du propriétaire et de l’entreprise. Les index couvrent la propriété, les associations, les filtres de liste et la lecture chronologique. La recherche textuelle utilise une sous-chaîne littérale au sein des données du compte. Une recherche sur un grand volume pourra nécessiter un index trigramme PostgreSQL après mesure.
+
+Chaque liste exécute une requête de comptage et une requête paginée. Les noms des entreprises, des offres et des recruteurs sont chargés par jointure. Le service StatusHistory verrouille la ligne avant de contrôler la transition et d’écrire son historique. L’ordre des événements utilise une séquence SQL, même si les horodatages sont identiques.
+
+Les neuf routes privées de gestion utilisent les composants de frontend/src/features/tracking. Les listes utilisent des pages de taille bornée. Les sélecteurs de relations chargent les options par lots de 100. Le client de session réutilise la même logique de renouvellement pour les appels de profil et de suivi.
+
+Voir [les règles et les routes](CORE_DOMAIN.md).
