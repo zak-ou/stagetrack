@@ -8,7 +8,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ApplicationRepository extends OwnedRepository<Application> {
     public ApplicationRepository(JdbcClient db) {
-        super(db, Application.class, "applications", true);
+        super(db, Application.class, "applications", true,
+            ", o.title AS job_offer_title, concat_ws(' ', p.first_name, p.last_name) AS contact_name",
+            " LEFT JOIN stagetrack.job_offers o ON o.id=r.job_offer_id AND o.user_id=r.user_id" +
+            " LEFT JOIN stagetrack.contacts p ON p.id=r.contact_id AND p.user_id=r.user_id");
     }
 
     Page<Application> list(UUID owner, Map<String,String> query) {
@@ -24,7 +27,7 @@ public class ApplicationRepository extends OwnedRepository<Application> {
                 "status", "r.status",
                 "priority", "r.priority",
                 "jobOfferId", "r.job_offer_id",
-                "employmentType", "(SELECT o.employment_type FROM stagetrack.job_offers o WHERE o.id=r.job_offer_id AND o.user_id=r.user_id)"), true);
+                "employmentType", "o.employment_type"), true);
     }
 
     Application create(UUID owner, ApplicationInput input) {
