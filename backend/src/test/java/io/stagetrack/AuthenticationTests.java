@@ -115,6 +115,25 @@ class AuthenticationTests {
     }
 
     @Test
+    void replacingTheCookieRevokesThePreviousBrowserSession() throws Exception {
+        var previous = account();
+        var next = session(mvc.perform(post(AUTH + "login").header("X-StageTrack","1")
+            .cookie(previous.cookie()).contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("email",email,"password",password)))));
+        me(previous).andExpect(status().isUnauthorized());
+        me(next).andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectsExpiredRefresh() throws Exception {
+        var current = account();
+        db.sql("update stagetrack.refresh_tokens set expires_at=? where user_id=?")
+            .params(java.sql.Timestamp.from(Instant.now().minusSeconds(1)),
+                UUID.fromString(decoder.decode(current.jwt()).getSubject())).update();
+        cookie("refresh",current.cookie()).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void rotateOnceThenLogout() throws Exception {
         var first = account();
         var next = session(cookie("refresh",first.cookie()));

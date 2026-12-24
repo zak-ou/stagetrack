@@ -30,8 +30,9 @@ class AuthController {
     }
 
     @PostMapping("/login")
-    ResponseEntity<Access> login(@Valid @RequestBody Credentials.Login input, HttpServletRequest request) {
-        return response(sessions.start(credentials.login(input, request.getRemoteAddr())));
+    ResponseEntity<Access> login(@Valid @RequestBody Credentials.Login input, HttpServletRequest request,
+                                 @CookieValue(name="refresh", required=false) String previous) {
+        return response(sessions.start(credentials.login(input, request.getRemoteAddr()), previous));
     }
 
     @PostMapping("/refresh")
