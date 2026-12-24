@@ -11,12 +11,17 @@ public abstract class OwnedRepository<T> {
     private final String select;
 
     protected OwnedRepository(JdbcClient db, Class<T> type, String table, boolean companyName) {
+        this(db, type, table, companyName, "", "");
+    }
+
+    protected OwnedRepository(JdbcClient db, Class<T> type, String table, boolean companyName,
+                              String extraFields, String extraJoins) {
         this.db = db;
         this.type = type;
         this.table = "stagetrack." + table;
         this.from = " FROM " + this.table + " r" + (companyName
-            ? " JOIN stagetrack.companies c ON c.id=r.company_id AND c.user_id=r.user_id" : "");
-        this.select = "SELECT r.*" + (companyName ? ", c.name AS company_name" : "");
+            ? " JOIN stagetrack.companies c ON c.id=r.company_id AND c.user_id=r.user_id" : "") + extraJoins;
+        this.select = "SELECT r.*" + (companyName ? ", c.name AS company_name" : "") + extraFields;
     }
 
     public T get(UUID owner, UUID id) {

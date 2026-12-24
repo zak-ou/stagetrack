@@ -18,5 +18,11 @@ public record Application(
     Instant createdAt,
     Instant updatedAt,
     Instant archivedAt,
-    String companyName
-) {}
+    String companyName,
+    String jobOfferTitle,
+    String contactName
+) {
+    public java.util.List<ApplicationStatus> getAllowedStatuses() {
+        return status.next();
+    }
+}
