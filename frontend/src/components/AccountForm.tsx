@@ -59,7 +59,7 @@ export function AccountForm({ mode, user, saved }: {
     } finally { setBusy(false); }
   }
 
-  return <form onSubmit={submit} className="grid gap-5">
+  return <form method="post" onSubmit={submit} className="grid gap-5">
     {names && <div className="grid gap-4 sm:grid-cols-2">
       <label>Prénom<input name="firstName" required maxLength={80} autoComplete="given-name" defaultValue={user?.firstName}/></label>
       <label>Nom<input name="lastName" required maxLength={80} autoComplete="family-name" defaultValue={user?.lastName}/></label>
