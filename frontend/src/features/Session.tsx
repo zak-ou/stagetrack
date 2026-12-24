@@ -14,7 +14,8 @@ export function useSession() {
 }
 
 const links = [
-  ["/dashboard", "Tableau de bord"], ["/settings/profile", "Profil"], ["/settings/security", "Sécurité"],
+  ["/dashboard", "Accueil"], ["/companies", "Entreprises"], ["/offers", "Offres"],
+  ["/applications", "Candidatures"], ["/settings/profile", "Profil"], ["/settings/security", "Sécurité"],
 ];
 
 export function PrivateArea({ children }: { children: React.ReactNode }) {
@@ -47,9 +48,9 @@ export function PrivateArea({ children }: { children: React.ReactNode }) {
 
   return <Session.Provider value={{user, save}}>
     <header className="bg-slate-950 text-white">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-5 px-5 py-5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-5">
         <Brand/>
-        <nav className="order-3 flex w-full gap-5 text-sm sm:order-none sm:w-auto">
+        <nav className="order-3 flex w-full gap-5 text-sm flex-wrap lg:order-none lg:w-auto">
           {links.map(([href, title]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
             className="border-b-2 border-transparent pb-1 aria-[current=page]:border-teal-300 aria-[current=page]:text-teal-300">{title}</Link>)}
         </nav>
@@ -58,9 +59,10 @@ export function PrivateArea({ children }: { children: React.ReactNode }) {
         </button>
       </div>
     </header>
-    <main className="mx-auto max-w-2xl px-5 py-10 sm:py-16">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
       {error && <p role="alert">{error}</p>}
-      <section key={user.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+      <section key={user.id} className={path.startsWith("/settings") || path === "/dashboard"
+        ? "mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10" : ""}>
         {children}
       </section>
     </main>
