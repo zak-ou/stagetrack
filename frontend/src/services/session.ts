@@ -2,6 +2,7 @@
 
 export type Profile = { id: string; firstName: string; lastName: string; email: string; role: string };
 type Fields = Record<string, string>;
+export type Payload = Record<string, string | boolean | null>;
 type Access = { accessToken: string };
 const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 let access = "";
@@ -12,7 +13,7 @@ class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-async function request<T>(path: string, method: string, data?: Fields, jwt?: string): Promise<T> {
+async function request<T>(path: string, method: string, data?: Payload, jwt?: string): Promise<T> {
   const response = await fetch(base + "/api/v1/" + path, {
     method, credentials: "include", cache: "no-store",
     headers: {
@@ -32,7 +33,10 @@ async function request<T>(path: string, method: string, data?: Fields, jwt?: str
       409: "Cette adresse e-mail est déjà utilisée.",
       429: "Trop de tentatives. Réessayez dans cinq minutes.",
     };
-    throw new ApiError(response.status, messages[response.status] ?? "Une erreur est survenue.");
+    const detail = path.startsWith("users/") || path.startsWith("auth/") ? undefined :
+      response.status === 404 ? "Fiche introuvable." :
+      [400,409].includes(response.status) ? body?.detail : undefined;
+    throw new ApiError(response.status, detail ?? messages[response.status] ?? "Une erreur est survenue.");
   }
   return body;
 }
@@ -62,7 +66,11 @@ function renew() {
 }
 
 export async function personal<T>(suffix = "", changes?: Fields): Promise<T> {
-  const send = () => request<T>("users/me" + suffix, changes ? "PATCH" : "GET", changes, access);
+  return api<T>("users/me" + suffix, changes ? "PATCH" : "GET", changes);
+}
+
+export async function api<T>(path: string, method = "GET", body?: Payload): Promise<T> {
+  const send = () => request<T>(path, method, body, access);
   try {
     if (!access) await renew();
     const previous = access;
