@@ -1,4 +1,5 @@
 FROM node:22-bookworm-slim AS build
+ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
