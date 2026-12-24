@@ -5,6 +5,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 // All column expressions come from repositories. Request values are bound separately.
 final class Search {
+    private static final Map<String, Class<? extends Enum<?>>> ENUM_FILTERS = Map.of(
+        "priority", io.stagetrack.application.Priority.class,
+        "status", io.stagetrack.application.ApplicationStatus.class,
+        "employmentType", io.stagetrack.joboffer.EmploymentType.class,
+        "workMode", io.stagetrack.joboffer.WorkMode.class);
+
     private final JdbcClient db;
     private final Map<String,String> query;
     private final Map<String,Object> args = new HashMap<>();
@@ -49,6 +55,8 @@ final class Search {
             String key = filter.getKey();
             String value = query.get(key);
             if (value == null || value.isBlank()) continue;
+            if (ENUM_FILTERS.containsKey(key) && Arrays.stream(ENUM_FILTERS.get(key).getEnumConstants())
+                    .noneMatch(option -> option.name().equals(value))) throw Inputs.bad("Filtre invalide.");
             where += " AND " + filter.getValue() + "=:" + key;
             try {
                 args.put(key, key.endsWith("Id") ? UUID.fromString(value) : value);
