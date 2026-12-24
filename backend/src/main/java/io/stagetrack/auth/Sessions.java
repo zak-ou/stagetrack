@@ -29,9 +29,10 @@ public class Sessions {
     }
 
     @Transactional
-    public Pair start(User authenticated) {
+    public Pair start(User authenticated, String previous) {
         User user = users.active(authenticated.id(), true).orElseThrow(Credentials::denied);
         if (!user.passwordHash().equals(authenticated.passwordHash())) throw Credentials.denied();
+        if (previous != null && previous.length() == 43) tokens.revoke(hash(previous));
         return issue(user);
     }
 
