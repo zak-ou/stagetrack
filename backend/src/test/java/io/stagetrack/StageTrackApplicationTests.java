@@ -10,10 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-    "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration",
-    "spring.flyway.enabled=false"
-})
+@SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class StageTrackApplicationTests {
