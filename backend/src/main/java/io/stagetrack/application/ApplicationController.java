@@ -16,6 +16,11 @@ class ApplicationController {
         this.service = service;
     }
 
+    @GetMapping(params="view=board")
+    Page<BoardCard> board(Principal principal, @RequestParam Map<String,String> query) {
+        return service.board(UUID.fromString(principal.getName()), query);
+    }
+
     @GetMapping
     Page<Application> list(Principal principal, @RequestParam Map<String,String> query) {
         return service.list(UUID.fromString(principal.getName()), query);

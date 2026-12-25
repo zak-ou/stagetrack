@@ -14,6 +14,14 @@ public class ApplicationRepository extends OwnedRepository<Application> {
             " LEFT JOIN stagetrack.contacts p ON p.id=r.contact_id AND p.user_id=r.user_id");
     }
 
+    Page<BoardCard> board(UUID owner, Map<String,String> query) {
+        return project(owner, query, BoardCard.class, """
+            r.id, r.company_id, c.name AS company_name, c.logo_url, r.title,
+            o.employment_type, r.applied_at, r.priority, r.status
+            """, "r.title", Map.of("createdAt","r.created_at"),
+            Map.of("companyId","r.company_id","priority","r.priority","employmentType","o.employment_type"));
+    }
+
     Page<Application> list(UUID owner, Map<String,String> query) {
         return search(owner, query, "r.title,r.notes,c.name",
             Map.of("createdAt", "r.created_at",
