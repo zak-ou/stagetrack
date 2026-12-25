@@ -27,6 +27,12 @@ class ApplicationService {
         this.history = history;
     }
 
+    Page<BoardCard> board(UUID owner, Map<String,String> query) {
+        var params = new HashMap<>(query);
+        params.put("archived", "false");
+        return repo.board(owner, params);
+    }
+
     Page<Application> list(UUID owner, Map<String,String> query) {
         return repo.list(owner, query);
     }

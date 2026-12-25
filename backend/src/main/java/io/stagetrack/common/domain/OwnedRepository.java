@@ -40,6 +40,11 @@ public abstract class OwnedRepository<T> {
         return new Search(db, owner, params).fetch(type, select, from, text, sorts, filters, archives);
     }
 
+    protected <R> Page<R> project(UUID owner, Map<String,String> params, Class<R> result, String columns,
+                                  String text, Map<String,String> sorts, Map<String,String> filters) {
+        return new Search(db, owner, params).fetch(result, "SELECT " + columns, from, text, sorts, filters, true);
+    }
+
     protected void archive(UUID owner, UUID id, boolean archived) {
         String value = archived ? "COALESCE(archived_at,CURRENT_TIMESTAMP)" : "NULL";
         if (db.sql("UPDATE " + table + " SET updated_at=CURRENT_TIMESTAMP, archived_at=" + value
