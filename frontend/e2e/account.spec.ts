@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 test("private pages require a session", async ({page}) => {
-  for (const route of ["/dashboard", "/settings/profile", "/settings/security", "/companies", "/offers/new", "/applications"]) {
+  for (const route of ["/dashboard", "/settings/profile", "/settings/security", "/companies", "/offers/new", "/applications", "/board"]) {
     await page.goto(route);
     await expect(page).toHaveURL(/\/login/);
   }
