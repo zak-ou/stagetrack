@@ -102,18 +102,21 @@ export function Center() {
 }
 
 export function Preferences() {
-  const [rev,reload] = useState(0);
-  const {data,error} = useData<{emailEnabled:boolean}>("notifications/preferences",rev);
+  const {data,error} = useData<{emailEnabled:boolean}>("notifications/preferences");
+  const [enabled,setEnabled] = useState<boolean>();
+  const [failure,fail] = useState("");
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
   async function toggle(emailEnabled:boolean) {
     if (!emailEnabled && !confirm("Désactiver les e-mails et annuler tous les rappels e-mail en attente ?")) return;
-    setBusy(true);
+    const previous = enabled ?? data?.emailEnabled;
+    setEnabled(emailEnabled);
+    setNotice(""); fail(""); setBusy(true);
     try {
       await api("notifications/preferences","PATCH",{emailEnabled});
       setNotice("Préférences enregistrées.");
-      reload(n=>n+1);
-    } catch(e) { setNotice((e as Error).message); }
+
+    } catch(e) { setEnabled(previous); fail((e as Error).message); }
     finally { setBusy(false); }
   }
   return <div className="grid gap-5">
@@ -121,10 +124,10 @@ export function Preferences() {
     <h1>Préférences de notification</h1>
     <p>Les rappels dans l’application sont disponibles par défaut. Vous choisissez le canal de chaque rappel dans le calendrier.</p>
     <label className="flex items-center gap-3">
-      <input type="checkbox" className="size-5 accent-teal-700" checked={Boolean(data?.emailEnabled)} disabled={busy || !data}
+      <input type="checkbox" className="size-5 accent-teal-700" checked={enabled ?? Boolean(data?.emailEnabled)} disabled={busy || !data}
         onChange={e=>toggle(e.target.checked)}/>Autoriser les rappels par e-mail
     </label>
     <p className="text-sm text-slate-600">Seule l’adresse de votre compte reçoit ces messages. Aucun recruteur ne sera contacté.</p>
-    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {(failure || error) && <p role="alert">{failure || error}</p>}{notice && <p role="status">{notice}</p>}
   </div>;
 }
