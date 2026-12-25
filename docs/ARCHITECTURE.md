@@ -41,3 +41,11 @@ Le Kanban utilise dnd-kit et la projection BoardCard de la liste des candidature
 Le module dashboard utilise JdbcClient pour les comptages, la sélection des événements récents, les regroupements par semaine et la déduplication des étapes historiques. La migration V9 ajoute quatre index. Recharts affiche uniquement les séries renvoyées par les API du compte courant.
 
 Voir [les définitions des indicateurs](KANBAN_DASHBOARD.md).
+
+## Organisation personnelle
+
+Le module calendar possède les événements et projette les échéances des offres à partir de leurs dates réelles. Le module reminder planifie le traitement par lots et réserve les rappels en base. Le module notification gère les préférences du compte, le centre de lecture et les implémentations de NotificationSender. Le traitement s’exécute dans le monolithe. Spring Mail cible Mailpit dans la configuration de développement.
+
+FullCalendar affiche les instants dans le fuseau du navigateur. Le client charge les pages de l’intervalle visible, avec les offres en requête séparée. La cloche et le centre de notifications interrogent l’API toutes les 45 secondes lorsque l’onglet est visible. Le dashboard utilise les listes filtrées, indépendamment de sa période statistique.
+
+Voir [les garanties transactionnelles et les procédures d’essai](CALENDAR_NOTIFICATIONS.md).

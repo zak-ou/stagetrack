@@ -29,7 +29,9 @@ public class Inputs {
                 values.set(field.getName(), current.get(field.getName()));
             }
         }
-        changes.forEach(value -> {
+        changes.fields().forEachRemaining(entry -> {
+            var value = entry.getValue();
+            if (entry.getKey().equals("allDay") && value.isBoolean()) return;
             if (!value.isNull() && !value.isTextual()) throw bad("Valeur incorrecte.");
         });
         values.setAll(changes);

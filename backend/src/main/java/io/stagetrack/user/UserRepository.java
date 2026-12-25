@@ -32,8 +32,8 @@ public class UserRepository {
     }
 
     public void update(UUID id, String first, String last, String email) {
-        db.sql("UPDATE stagetrack.users SET first_name=?, last_name=?, email=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
-            .params(first, last, email, id).update();
+        db.sql("UPDATE stagetrack.users SET first_name=?, last_name=?, email_reminders=CASE WHEN email=? THEN email_reminders ELSE false END, email=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
+            .params(first, last, email, email, id).update();
     }
 
     public void password(UUID id, String hash) {
