@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "../../../features/Session";
+import { Upcoming } from "../../../features/calendar/Actions";
 import { useDashboard } from "../../../features/dashboard/hooks/useDashboard";
 import { indicators } from "../../../features/dashboard/services/statistics";
 import { StatCard } from "../../../features/dashboard/components/StatCard";
@@ -40,6 +41,7 @@ export default function Dashboard() {
         <Link className="shortcut" href="/board">Ouvrir le Kanban →</Link>
       </div>
     </section>
+    <Upcoming/>
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Vue d’ensemble</h2>
