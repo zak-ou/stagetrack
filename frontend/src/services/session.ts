@@ -2,7 +2,7 @@
 
 export type Profile = { id: string; firstName: string; lastName: string; email: string; role: string };
 type Fields = Record<string, string>;
-export type Payload = Record<string, string | boolean | null>;
+export type Payload = Record<string, string | boolean | null | Record<string,string>[]>;
 type Access = { accessToken: string };
 const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 let access = "";
