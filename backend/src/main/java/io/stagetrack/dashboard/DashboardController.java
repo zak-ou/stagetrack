@@ -55,4 +55,9 @@ class DashboardController {
         return List.of("APPLIED","IN_REVIEW","INTERVIEW","OFFER_RECEIVED","ACCEPTED").stream()
             .map(stage -> new Count(stage, counts.getOrDefault(stage,0L))).toList();
     }
+
+    @GetMapping("/recent-activity")
+    List<Activity> activity(Principal user, @RequestParam Map<String,String> params) {
+        return stats.activity(UUID.fromString(user.getName()),period(params));
+    }
 }

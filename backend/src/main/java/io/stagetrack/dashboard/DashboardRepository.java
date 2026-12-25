@@ -72,4 +72,30 @@ class DashboardRepository {
             ) events WHERE corrected IS NOT TRUE GROUP BY stage
             """,owner,range).query(Count.class).list();
     }
+
+    record Activity(String kind, UUID id, String title, Instant occurredAt,
+                    String previousStatus, String newStatus, boolean correction) {}
+
+    List<Activity> activity(UUID owner, DateRange range) {
+        String sql = """
+            SELECT 'STATUS' AS kind, a.id, a.title, h.changed_at AS occurred_at,
+                   h.previous_status, h.new_status, h.correction
+            FROM stagetrack.application_status_history h
+            JOIN stagetrack.applications a ON a.id=h.application_id
+            WHERE a.user_id=:owner AND h.previous_status IS NOT NULL
+            """ + range.predicate("h.changed_at") + """
+             UNION ALL
+            SELECT 'APPLICATION', a.id, a.title, a.created_at, NULL, NULL, false
+            FROM stagetrack.applications a WHERE a.user_id=:owner
+            """ + range.predicate("a.created_at") + """
+             UNION ALL
+            SELECT 'COMPANY', c.id, c.name, c.created_at, NULL, NULL, false
+            FROM stagetrack.companies c WHERE c.user_id=:owner
+            """ + range.predicate("c.created_at") + """
+             UNION ALL
+            SELECT 'OFFER', o.id, o.title, o.created_at, NULL, NULL, false
+            FROM stagetrack.job_offers o WHERE o.user_id=:owner
+            """ + range.predicate("o.created_at") + " ORDER BY occurred_at DESC, id LIMIT 12";
+        return query(sql,owner,range).query(Activity.class).list();
+    }
 }
