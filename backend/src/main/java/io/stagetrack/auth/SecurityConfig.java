@@ -66,7 +66,8 @@ class SecurityConfig {
                 .access((auth, ctx) -> new AuthorizationDecision("1".equals(ctx.getRequest().getHeader("X-StageTrack"))))
                 .requestMatchers("/api/v1/users/me", "/api/v1/users/me/password").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/companies/**", "/api/v1/contacts/**", "/api/v1/job-offers/**",
-                    "/api/v1/applications/**", "/api/v1/dashboard/**").hasAnyRole("USER","ADMIN")
+                    "/api/v1/applications/**", "/api/v1/dashboard/**", "/api/v1/events/**",
+                    "/api/v1/reminders/**", "/api/v1/notifications/**").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
