@@ -33,3 +33,16 @@ select, textarea { background: white; border: 1px solid #cbd5e1; border-radius: 
   .records td { display: block; border: 0; padding: .4rem; }
   .records td[data-label]::before { content: attr(data-label) " · "; color: #64748b; font-size: .78rem; }
 }
+
+.shortcut { padding: .85rem 1rem; border: 1px solid #475569; border-radius: .75rem; font-weight: 600; }
+.shortcut:hover { background: #1e293b; border-color: #5eead4; }
+.filter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; align-items:end; }
+.filter-grid label { font-size:.78rem; color:#475569; }
+.filter-grid :is(input,select,button) { font-size:.88rem; padding:.65rem; height:2.8rem; }
+.skeleton { border-radius:1rem; background:linear-gradient(110deg,#e2e8f0 30%,#f1f5f9 50%,#e2e8f0 70%); background-size:220% 100%; }
+@media (prefers-reduced-motion:no-preference) {
+  .skeleton { animation: loading 1.6s linear infinite; }
+}
+@keyframes loading { to { background-position:-220% 0; } }
+@media(min-width:760px) { .filter-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(min-width:1200px) { .filter-grid { grid-template-columns:1.6fr 1.25fr 1fr 1fr 1.1fr 1.1fr auto; } }
