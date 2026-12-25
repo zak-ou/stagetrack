@@ -56,7 +56,9 @@ test("company, contact, offer, linked and spontaneous applications", async ({pag
   await click("Mettre à jour le statut");
   await expect(page.locator("ol li")).toHaveCount(3);
   await click("Archiver");
+  const restored = page.waitForResponse(response => response.url().endsWith("/restore") && response.request().method() === "POST");
   await click("Restaurer");
+  expect((await restored).status()).toBe(204);
   await expect(page.getByRole("status")).toHaveText("Fiche restaurée.");
   await link("Offres");
   await page.getByLabel("Mode de travail").selectOption("ONSITE");
