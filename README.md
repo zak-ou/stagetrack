@@ -1,8 +1,8 @@
 # StageTrack
 
-Phase 03 · [Entreprises, offres et candidatures](docs/CORE_DOMAIN.md). Voir le [guide de sécurité et des API](docs/AUTHENTICATION.md).
+Phase 04 · [Kanban et dashboard](docs/KANBAN_DASHBOARD.md). [Entreprises, offres et candidatures](docs/CORE_DOMAIN.md). Voir le [guide de sécurité et des API](docs/AUTHENTICATION.md).
 
-Depuis la phase 02, conserver .env et le volume PostgreSQL. Sauvegarder la base avant la mise à jour. Le démarrage de Spring applique automatiquement V4 à V8. Après connexion, commencer sur [Entreprises](http://localhost:3000/companies), puis ouvrir [Offres](http://localhost:3000/offers) ou [Candidatures](http://localhost:3000/applications).
+Depuis la phase 02, conserver .env et le volume PostgreSQL. Sauvegarder la base avant la mise à jour. Le démarrage de Spring applique automatiquement V4 à V9. Depuis la phase 03, seule V9 reste à appliquer. Après connexion, ouvrir le [dashboard](http://localhost:3000/dashboard) et le [Kanban](http://localhost:3000/board). Pour créer des données, commencer sur [Entreprises](http://localhost:3000/companies), puis ouvrir [Offres](http://localhost:3000/offers) ou [Candidatures](http://localhost:3000/applications).
 
 Sur une installation de phase 01, conserver les identifiants de la base. Ajouter uniquement la clé manquante au fichier local avant de redémarrer.
 
@@ -30,7 +30,7 @@ sh scripts/smoke.sh
 docker compose down
 ```
 
-Le script vérifie l’état UP, le rendu serveur et les migrations V1 à V8. L’arrêt conserve le volume. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
+Le script vérifie l’état UP, le rendu serveur et les migrations V1 à V9. L’arrêt conserve le volume. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
 
 ## Développement avec PostgreSQL seul sous Docker
 

@@ -33,3 +33,11 @@ Chaque liste exécute une requête de comptage et une requête paginée. Les nom
 Les neuf routes privées de gestion utilisent les composants de frontend/src/features/tracking. Les listes utilisent des pages de taille bornée. Les sélecteurs de relations chargent les options par lots de 100. Le client de session réutilise la même logique de renouvellement pour les appels de profil et de suivi.
 
 Voir [les règles et les routes](CORE_DOMAIN.md).
+
+## Kanban et statistiques
+
+Le Kanban utilise dnd-kit et la projection BoardCard de la liste des candidatures. Une jointure récupère le logo et le contrat. La vue omet les descriptions, les notes, les détails du recruteur et les archives. Le navigateur récupère les cartes par pages et filtre ensuite localement. Le serveur conserve la décision finale sur chaque transition.
+
+Le module dashboard utilise JdbcClient pour les comptages, la sélection des événements récents, les regroupements par semaine et la déduplication des étapes historiques. La migration V9 ajoute quatre index. Recharts affiche uniquement les séries renvoyées par les API du compte courant.
+
+Voir [les définitions des indicateurs](KANBAN_DASHBOARD.md).
