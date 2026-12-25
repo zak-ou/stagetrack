@@ -36,7 +36,8 @@ class DashboardRepository {
 
     List<Trend> trends(UUID owner, DateRange range) {
         return query("""
-            SELECT CAST(date_trunc('week', a.created_at AT TIME ZONE 'UTC') AS date) AS week_start,
+            SELECT CAST(a.created_at AT TIME ZONE 'UTC' AS date)
+                     - (CAST(EXTRACT(ISODOW FROM a.created_at AT TIME ZONE 'UTC') AS integer) - 1) AS week_start,
                    count(*) AS total FROM stagetrack.applications a
             """ + scope(range) + " GROUP BY 1 ORDER BY 1",owner,range)
             .query((rs,i) -> new Trend(rs.getObject(1,LocalDate.class),rs.getLong(2))).list();
