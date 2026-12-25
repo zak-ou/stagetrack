@@ -75,6 +75,12 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
         {archived && <p>Archive du {date(item.archivedAt)}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
+        {kind === "applications" && !archived && <>
+          <Link className="primary" href={"/calendar?new=1&type=INTERVIEW&applicationId="+id}>Planifier un entretien</Link>
+          <Link className="secondary" href={"/calendar?new=1&type=FOLLOW_UP&applicationId="+id}>Programmer une relance</Link>
+        </>}
+        {kind === "offers" && item.deadline && !archived &&
+          <Link className="secondary" href={"/calendar?new=1&type=APPLICATION_DEADLINE&jobOfferId="+id+"&date="+item.deadline}>Programmer un rappel</Link>}
         {kind === "offers" && <Link className="primary" href={"/applications/new?offerId="+id}>Créer une candidature</Link>}
         <button className="secondary" onClick={()=>edit(true)}>Modifier</button>
         <button className="secondary" disabled={busy} onClick={archive}>{archived ? "Restaurer" : "Archiver"}</button>
