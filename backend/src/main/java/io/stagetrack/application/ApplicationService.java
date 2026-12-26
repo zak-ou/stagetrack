@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class ApplicationService {
+public class ApplicationService {
     private final ApplicationRepository repo;
     private final Inputs inputs;
     private final CompanyRepository companies;

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class JobOfferService {
+public class JobOfferService {
     private final JobOfferRepository repo;
     private final Inputs inputs;
     private final CompanyRepository companies;

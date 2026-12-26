@@ -1,5 +1,6 @@
 "use client";
 
+import {Attachments} from "../documents/Attachments";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -71,6 +72,7 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0 space-y-2">
         <h1 className="break-words">{caption(item)}</h1>
+        {kind === "offers" && item.fromExtension && <small>Enregistrée via l’extension Chrome StageTrack</small>}
         {item.status && <Badge value={item.status}/>}
         {archived && <p>Archive du {date(item.archivedAt)}</p>}
       </div>
@@ -101,5 +103,6 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
       <List kind="applications" company={id}/>
     </>}
     {kind === "applications" && <Progress item={item} saved={()=>saved("Statut mis à jour.")}/>}
+    {kind === "applications" && <Attachments app={id} archived={!!archived}/>}
   </div>;
 }

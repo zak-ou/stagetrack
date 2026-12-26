@@ -16,7 +16,7 @@ export function useSession() {
 
 const links = [
   ["/dashboard", "Dashboard"], ["/board", "Kanban"], ["/calendar","Calendrier"], ["/reminders","Rappels"], ["/companies", "Entreprises"], ["/offers", "Offres"],
-  ["/applications", "Candidatures"], ["/settings/profile", "Profil"], ["/settings/security", "Sécurité"],
+  ["/applications", "Candidatures"], ["/documents","Documents"], ["/settings/extensions","Extensions"], ["/settings/profile", "Profil"], ["/settings/security", "Sécurité"],
 ];
 
 export function PrivateArea({ children }: { children: React.ReactNode }) {

@@ -41,13 +41,19 @@ class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, @Value("${APP_ORIGIN:http://localhost:3000}") String origin)
+    SecurityFilterChain security(HttpSecurity http, @Value("${APP_ORIGIN:http://localhost:3000}") String origin,
+        @Value("${EXTENSION_ORIGIN:chrome-extension://glaamldadcaoionmelkdfkidgepofkjm}") String extension)
             throws Exception {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origin));
         cors.setAllowedMethods(List.of("POST","GET","PATCH","DELETE"));
         cors.setAllowedHeaders(List.of("Content-Type","Authorization","X-StageTrack"));
         cors.setAllowCredentials(true);
+
+        var chrome = new CorsConfiguration();
+        chrome.setAllowedOrigins(List.of(extension));
+        chrome.setAllowedMethods(List.of("POST"));
+        chrome.setAllowedHeaders(List.of("Content-Type","Authorization"));
 
         var roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName("role");
@@ -56,7 +62,8 @@ class SecurityConfig {
         converter.setJwtGrantedAuthoritiesConverter(roles);
 
         // Cookie endpoints accept only requests requiring a successful CORS preflight.
-        return http.cors(c -> c.configurationSource(request -> cors))
+        return http.cors(c -> c.configurationSource(request ->
+                request.getRequestURI().startsWith("/api/v1/extension/") && extension.equals(request.getHeader("Origin")) ? chrome : cors))
             .csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
@@ -64,8 +71,13 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                     "/api/v1/auth/refresh", "/api/v1/auth/logout")
                 .access((auth, ctx) -> new AuthorizationDecision("1".equals(ctx.getRequest().getHeader("X-StageTrack"))))
+                .requestMatchers(HttpMethod.POST,"/api/v1/extension/auth/token","/api/v1/extension/auth/refresh",
+                    "/api/v1/extension/auth/logout").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/v1/extension/capture","/api/v1/extension/capture/check-duplicate").hasRole("CAPTURE")
+                .requestMatchers("/api/v1/extension/authorize","/api/v1/extension/sessions/**").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/users/me", "/api/v1/users/me/password").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/companies/**", "/api/v1/contacts/**", "/api/v1/job-offers/**",
+                    "/api/v1/documents/**", "/api/v1/document-versions/**",
                     "/api/v1/applications/**", "/api/v1/dashboard/**", "/api/v1/events/**",
                     "/api/v1/reminders/**", "/api/v1/notifications/**").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

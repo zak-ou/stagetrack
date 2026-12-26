@@ -52,7 +52,7 @@ test("company, contact, offer, linked and spontaneous applications", async ({pag
   await expect(page.locator("ol li")).toHaveCount(2);
   await page.getByLabel("Corriger une erreur").check();
   await field("status").selectOption("DRAFT");
-  await field("notes").fill("Rectification");
+  await page.getByLabel("Motif de correction").fill("Rectification");
   await click("Mettre à jour le statut");
   await expect(page.locator("ol li")).toHaveCount(3);
   await click("Archiver");
