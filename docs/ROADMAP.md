@@ -6,6 +6,7 @@
 4. Phase 04 — [Kanban et dashboard analytique](KANBAN_DASHBOARD.md).
 5. Phase 05 — [calendrier, entretiens, relances et rappels personnels](CALENDAR_NOTIFICATIONS.md).
 6. Phase 06 — [documents professionnels et versions associées](DOCUMENTS.md).
-7. En attente d’autorisation.
+7. Phase 07 — [extension Chrome et capture d’offres](CHROME_EXTENSION.md).
+8. En attente d’autorisation.
 
 Prévoir GitHub Actions pour automatiser les contrôles avant intégration. Les étapes suivantes restent à prioriser.
