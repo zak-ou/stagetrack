@@ -14,5 +14,5 @@ export async function post<T>(path:string,body:unknown,token?:string):Promise<T>
     const detail=(await response.json().catch(()=>null))?.detail;
     throw Error(response.status===400 && typeof detail==="string"?detail.slice(0,200):"Opération impossible. Vérifiez les informations.");
   }
-  return response.status===204 || path==="auth/logout"?undefined:response.json();
+  return response.status===204 || path==="auth/logout"?undefined as T:response.json();
 }

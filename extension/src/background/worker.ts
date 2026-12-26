@@ -18,7 +18,7 @@ async function connect(){
 }
 
 async function authorize(msg:Record<string,unknown>,sender:chrome.runtime.MessageSender){
-  const {pending}=await store.get("pending");
+  const pending=(await store.get("pending")).pending as {tab:number;expires:number;state:string;challenge:string;verifier:string} | undefined;
   if(sender.url!==WEB+"/settings/extensions?connect=1" || sender.frameId!==0 ||
      !pending || pending.tab!==sender.tab?.id || pending.expires<Date.now())throw Error("Autorisation expirée. Relancez la connexion depuis l’extension.");
   if(msg.type==="challenge")return {state:pending.state,challenge:pending.challenge};
