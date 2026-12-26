@@ -16,10 +16,12 @@ services:
       timeout: 3s
       retries: 20
   backend:
+    volumes: ["documents:/data"]
     build: ./backend
     environment:
       <<: *database
       DB_HOST: db
+      DOCUMENTS_PATH: /data/documents
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-mailpit}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-1025}
       MAIL_FROM: ${MAIL_FROM:-noreply@stagetrack.local}
@@ -41,3 +43,4 @@ services:
     depends_on: [backend]
 volumes:
   pgdata:
+  documents:

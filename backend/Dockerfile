@@ -7,5 +7,6 @@ RUN mvn -B -ntp verify
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
+RUN mkdir /data && chown 10001 /data
 USER 10001
 ENTRYPOINT ["java","-jar","app.jar"]
