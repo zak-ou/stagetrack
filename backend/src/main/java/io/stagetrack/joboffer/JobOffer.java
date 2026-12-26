@@ -20,5 +20,6 @@ public record JobOffer(
     Instant createdAt,
     Instant updatedAt,
     Instant archivedAt,
-    String companyName
+    String companyName,
+    boolean fromExtension
 ) {}

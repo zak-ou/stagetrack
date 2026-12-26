@@ -54,3 +54,7 @@ Voir [les garanties transactionnelles et les procédures d’essai](CALENDAR_NOT
 Le module [document](DOCUMENTS.md) conserve les métadonnées et les liens historiques dans PostgreSQL.
 Le service réserve les numéros de version sous verrou de ligne. Les clés étrangères composites vérifient le propriétaire commun.
 FileStorageService sépare le stockage privé des contrôleurs et du modèle JDBC. Les transferts passent par le backend authentifié.
+
+## Extension Chrome
+
+L’extension MV3 effectue une lecture locale de l’onglet actif lors de l’ouverture de la popup. Le script de contenu utilise les stratégies JSON-LD, LinkedIn, Indeed et générique. Seul le service worker dialogue avec Spring. Le rôle CAPTURE limite le JWT aux deux opérations de capture. Le module extension réutilise Sessions et les services métier du monolithe. Voir [le flux d’autorisation et les permissions](CHROME_EXTENSION.md).

@@ -1,8 +1,8 @@
 # StageTrack
 
-Phase 06 · [Documents et versions](docs/DOCUMENTS.md). [Calendrier, relances et notifications](docs/CALENDAR_NOTIFICATIONS.md). [Kanban et dashboard](docs/KANBAN_DASHBOARD.md). [Entreprises, offres et candidatures](docs/CORE_DOMAIN.md). Voir le [guide de sécurité et des API](docs/AUTHENTICATION.md).
+Phase 07 · [Extension Chrome](docs/CHROME_EXTENSION.md). [Documents et versions](docs/DOCUMENTS.md). [Calendrier, relances et notifications](docs/CALENDAR_NOTIFICATIONS.md). [Kanban et dashboard](docs/KANBAN_DASHBOARD.md). [Entreprises, offres et candidatures](docs/CORE_DOMAIN.md). Voir le [guide de sécurité et des API](docs/AUTHENTICATION.md).
 
-Depuis la phase 04, conserver .env et le volume PostgreSQL. Sauvegarder la base avant la mise à jour. Spring applique V10 à V13 au démarrage. Après connexion, ouvrir le [dashboard](http://localhost:3000/dashboard) et le [Kanban](http://localhost:3000/board). Pour créer des données, commencer sur [Entreprises](http://localhost:3000/companies), puis ouvrir [Offres](http://localhost:3000/offers) ou [Candidatures](http://localhost:3000/applications).
+Depuis la phase 04, conserver .env et le volume PostgreSQL. Sauvegarder la base avant la mise à jour. Spring applique V10 à V15 au démarrage. Après connexion, ouvrir le [dashboard](http://localhost:3000/dashboard) et le [Kanban](http://localhost:3000/board). Pour créer des données, commencer sur [Entreprises](http://localhost:3000/companies), puis ouvrir [Offres](http://localhost:3000/offers) ou [Candidatures](http://localhost:3000/applications).
 
 Sur une installation de phase 01, conserver les identifiants de la base. Ajouter uniquement la clé manquante au fichier local avant de redémarrer.
 
@@ -30,7 +30,7 @@ sh scripts/smoke.sh
 docker compose down
 ```
 
-Le script vérifie l’état UP, le rendu serveur et les migrations V1 à V13. L’arrêt conserve les volumes PostgreSQL et documents. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
+Le script vérifie l’état UP, le rendu serveur et les migrations V1 à V15. L’arrêt conserve les volumes PostgreSQL et documents. PostgreSQL initialise ses identifiants à la création du volume. Conserver le même .env et ne jamais le versionner.
 
 ## Développement avec PostgreSQL et Mailpit sous Docker
 

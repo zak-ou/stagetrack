@@ -72,6 +72,7 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0 space-y-2">
         <h1 className="break-words">{caption(item)}</h1>
+        {kind === "offers" && item.fromExtension && <small>Enregistrée via l’extension Chrome StageTrack</small>}
         {item.status && <Badge value={item.status}/>}
         {archived && <p>Archive du {date(item.archivedAt)}</p>}
       </div>
