@@ -1,3 +1,3 @@
 import {extract} from "../extractors";
-// The last expression is returned to the worker by scripting.executeScript.
-extract(document,location.href);
+// Isolated world only. The worker reads and clears this value after injection.
+Object.assign(globalThis,{stageTrackJob:extract(document,location.href)});
