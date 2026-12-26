@@ -4,10 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.stagetrack.document.storage.*;
 import java.util.*;
 import java.io.*;
-import java.nio.file.*;
 import org.apache.pdfbox.pdmodel.*;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
@@ -92,5 +90,40 @@ class DocumentTests extends DomainFixture {
         call("GET","document-versions/"+id+"/download",null,503);
         storage.put(key,new byte[]{1,2});
         call("GET","document-versions/"+id+"/download",null,503);
+    }
+
+    @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
+    @Autowired io.stagetrack.document.service.DocumentService service;
+
+    @Test void databaseRollbackRemovesUncommittedFile() throws Exception {
+        var file=new MockMultipartFile("file","new.pdf","application/pdf",pdf());
+        var metadata=new io.stagetrack.document.dto.Metadata("Java",io.stagetrack.document.entity.Document.Type.CV,null);
+        UUID key=transactions.execute(tx->{
+            var doc=service.create(db.sql("SELECT user_id FROM stagetrack.companies WHERE id=?")
+                .param(UUID.fromString(company)).query(UUID.class).single(),metadata,file,null);
+            tx.setRollbackOnly();
+            return db.sql("SELECT storage_key FROM stagetrack.document_versions WHERE document_id=?")
+                .param(doc.id()).query(UUID.class).single();
+        });
+        assertThat(storage.exists(key)).isFalse();
+        assertThat(get("documents").get("total").asInt()).isZero();
+    }
+
+    @Test void acceptsImagesAndWordButRejectsRenamedZip() throws Exception {
+        for(String ext:List.of("png","jpeg")) {
+            var out=new ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(2,2,1),ext,out);
+            upload("documents","test."+ext,"image/"+ext,out.toByteArray(),201);
+        }
+        String mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        var data=new ByteArrayOutputStream();
+        try(var zip=new java.util.zip.ZipOutputStream(data)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("[Content_Types].xml"));
+            zip.write(("<Types><Override PartName='/word/document.xml' ContentType='"+mime+".main+xml'/></Types>").getBytes());
+            zip.putNextEntry(new java.util.zip.ZipEntry("word/document.xml"));
+            zip.write("<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body/></w:document>".getBytes());
+        }
+        upload("documents","test.docx",mime,data.toByteArray(),201);
+        upload("documents","test.docx",mime,new byte[]{80,75,3,4},400);
     }
 }
