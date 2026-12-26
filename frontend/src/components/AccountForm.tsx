@@ -52,7 +52,8 @@ export function AccountForm({ mode, user, saved }: {
         setNotice("Profil enregistré.");
       } else {
         await login(data);
-        router.replace(new URLSearchParams(location.search).get("extension")==="1"?"/settings/extensions?connect=1":"/dashboard");
+        if(new URLSearchParams(location.search).get("extension")==="1") window.location.replace("/settings/extensions?connect=1");
+        else router.replace("/dashboard");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossible de continuer.");
