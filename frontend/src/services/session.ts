@@ -70,7 +70,10 @@ export async function personal<T>(suffix = "", changes?: Fields): Promise<T> {
 }
 
 export async function api<T>(path: string, method = "GET", body?: Payload): Promise<T> {
-  const send = () => request<T>(path, method, body, access);
+  return authenticated(() => request<T>(path, method, body, access));
+}
+
+async function authenticated<T>(send:()=>Promise<T>): Promise<T> {
   try {
     if (!access) await renew();
     const previous = access;
@@ -105,4 +108,33 @@ export function logout() {
   generation++;
   access = "";
   return exclusive(() => request<void>("auth/logout", "POST"));
+}
+
+export function upload<T>(path:string, body:FormData, progress:(percent:number)=>void) {
+  return authenticated(() => new Promise<T>((resolve,reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST",base+"/api/v1/"+path);
+    xhr.setRequestHeader("Authorization","Bearer "+access);
+    xhr.setRequestHeader("X-StageTrack","1");
+    xhr.responseType="json";
+    xhr.timeout=120000;
+    xhr.upload.onprogress = e => { if(e.lengthComputable) progress(Math.round(100*e.loaded/e.total)); };
+    xhr.onload = () => {
+      if(xhr.status===201) resolve(xhr.response);
+      else reject(new ApiError(xhr.status,xhr.status===413?"Fichier trop volumineux.":
+        xhr.status===400?xhr.response?.detail ?? "Fichier incorrect.":"Impossible d’importer ce fichier."));
+    };
+    xhr.onerror=xhr.ontimeout=()=>reject(new Error("Service inaccessible. Consultez la bibliothèque avant de réessayer."));
+    xhr.send(body);
+  }));
+}
+
+export function fileBlob(id:string, preview=false) {
+  return authenticated(async () => {
+    const response=await fetch(base+"/api/v1/document-versions/"+id+(preview?"/preview":"/download"),{
+      headers:{Authorization:"Bearer "+access},cache:"no-store"
+    });
+    if(!response.ok) throw new ApiError(response.status,"Fichier indisponible.");
+    return response.blob();
+  });
 }

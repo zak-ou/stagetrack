@@ -5,6 +5,7 @@
 3. Phase 03 — [entreprises, contacts, offres, candidatures et historique](CORE_DOMAIN.md).
 4. Phase 04 — [Kanban et dashboard analytique](KANBAN_DASHBOARD.md).
 5. Phase 05 — [calendrier, entretiens, relances et rappels personnels](CALENDAR_NOTIFICATIONS.md).
-6. Périmètre à confirmer après autorisation explicite.
+6. Phase 06 — [documents professionnels et versions associées](DOCUMENTS.md).
+7. En attente d’autorisation.
 
 Prévoir GitHub Actions pour automatiser les contrôles avant intégration. Les étapes suivantes restent à prioriser.

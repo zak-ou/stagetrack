@@ -1,5 +1,6 @@
 "use client";
 
+import {Attachments} from "../documents/Attachments";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -101,5 +102,6 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
       <List kind="applications" company={id}/>
     </>}
     {kind === "applications" && <Progress item={item} saved={()=>saved("Statut mis à jour.")}/>}
+    {kind === "applications" && <Attachments app={id} archived={!!archived}/>}
   </div>;
 }
