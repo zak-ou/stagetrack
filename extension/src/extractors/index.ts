@@ -64,3 +64,42 @@ export class GenericExtractor implements JobExtractor {
       publishedAt:date(text(page,'[itemprop="datePosted"]')),deadline:date(text(page,'[itemprop="validThrough"]'))};
   }
 }
+
+export class LinkedInExtractor implements JobExtractor {
+  accepts(url:URL){return /(^|\.)linkedin\.com$/.test(url.hostname)&&url.pathname.startsWith("/jobs/")}
+  extract(page:Document){
+    return {source:"LINKEDIN",title:text(page,".job-details-jobs-unified-top-card__job-title,.top-card-layout__title"),
+      company:text(page,".job-details-jobs-unified-top-card__company-name,.topcard__org-name-link"),
+      location:text(page,".topcard__flavor--bullet,.job-details-jobs-unified-top-card__primary-description-container .tvm__text:first-child"),
+      description:text(page,"#job-details,.show-more-less-html__markup")};
+  }
+}
+
+export class IndeedExtractor implements JobExtractor {
+  accepts(url:URL){return /(^|\.)indeed\.(com|fr|ca|de|co\.uk|com\.au|es|it|be|ch|nl)$/.test(url.hostname)}
+  extract(page:Document){
+    return {source:"INDEED",title:text(page,".jobsearch-JobInfoHeader-title"),
+      company:text(page,'[data-testid="inlineHeader-companyName"],.jobsearch-InlineCompanyRating-companyHeader'),
+      location:text(page,'[data-testid="inlineHeader-companyLocation"]'),description:text(page,"#jobDescriptionText")};
+  }
+}
+
+const strategies:JobExtractor[]=[new JsonLdExtractor(),new LinkedInExtractor(),new IndeedExtractor(),new GenericExtractor()];
+export function extract(page:Document,href:string):Job {
+  const url=new URL(href);
+  if(!["https:","http:"].includes(url.protocol)||url.username||url.password)throw Error("Page incompatible");
+  url.hash="";
+  for(const key of [...url.searchParams.keys()]){
+    if(/^(utm_.*|trk|refid|trackingid|gclid|fbclid|token|access_token|session|signature|auth)$/i.test(key))url.searchParams.delete(key);
+  }
+  const job={...blank,sourceUrl:url.href.length<=2048?url.href:""};
+  for(const strategy of strategies){
+    if(!strategy.accepts(url))continue;
+    const values=strategy.extract(page);
+    for(const key of Object.keys(limits) as (keyof Job)[]){
+      if(!job[key] && values[key])job[key]=values[key]!.trim().slice(0,limits[key]);
+    }
+  }
+  job.source||="OTHER";
+  return job;
+}
