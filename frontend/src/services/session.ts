@@ -86,7 +86,7 @@ async function authenticated<T>(send:()=>Promise<T>): Promise<T> {
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       access = "";
-      window.location.replace("/login");
+      window.location.replace(window.location.pathname+window.location.search==="/settings/extensions?connect=1"?"/login?extension=1":"/login");
     }
     throw error;
   }
