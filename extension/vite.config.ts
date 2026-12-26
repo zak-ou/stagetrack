@@ -1,10 +1,12 @@
-import {defineConfig} from "vite";
+import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins:[tailwind()],
-  build:{rollupOptions:{
-    input:{popup:"popup.html",worker:"src/background/worker.ts"},
-    output:{entryFileNames:"[name].js"}
-  }}
+  plugins: [tailwind()],
+  build: {
+    rollupOptions: {
+      input: { popup: "popup.html", worker: "src/background/worker.ts" },
+      output: { entryFileNames: "[name].js" },
+    },
+  },
 });
