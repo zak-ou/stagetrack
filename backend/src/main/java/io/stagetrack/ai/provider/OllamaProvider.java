@@ -29,9 +29,11 @@ public class OllamaProvider implements AIProvider {
         if(!"https".equals(endpoint.getScheme()) && !local)
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"HTTPS requis pour ce fournisseur.");
         try {
-            var body=Map.of("model",settings.model(),"stream",false,"format",schema,
+            boolean plain=schema.path("properties").size()==1 && schema.path("properties").has("content");
+            var body=new HashMap<String,Object>(Map.of("model",settings.model(),"stream",false,
                 "messages",List.of(Map.of("role","system","content",instructions),Map.of("role","user","content",data)),
-                "options",Map.of("temperature",0.1,"num_predict",settings.maxTokens(),"num_ctx",16384));
+                "options",Map.of("temperature",0.1,"num_predict",settings.maxTokens(),"num_ctx",16384)));
+            if(!plain)body.put("format",schema);
             var builder=HttpRequest.newBuilder(endpoint.resolve("/api/chat"))
                 .timeout(Duration.ofSeconds(settings.timeoutSeconds())).header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(body)));
@@ -43,7 +45,8 @@ public class OllamaProvider implements AIProvider {
             var content=result.path("message").path("content");
             if(!content.isTextual() || "length".equals(result.path("done_reason").asText()))
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Réponse incomplète du modèle.");
-            return new Completion(content.textValue(),tokens(result,"prompt_eval_count"),tokens(result,"eval_count"));
+            String output=plain?mapper.createObjectNode().put("content",content.textValue()).toString():content.textValue();
+            return new Completion(output,tokens(result,"prompt_eval_count"),tokens(result,"eval_count"));
         } catch(HttpTimeoutException e) {
             throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,"Le modèle a mis trop de temps à répondre.");
         } catch(InterruptedException e) {

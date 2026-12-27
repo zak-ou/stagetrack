@@ -25,14 +25,25 @@ public class ResultValidator {
         try{parsed=reader.readTree(raw);}catch(Exception ignored){throw invalid();}
         if(!(parsed instanceof ObjectNode result) || result.size()!=task.schema().get("properties").size())throw invalid();
         for(String key:task.texts)text(result.get(key),12000);
+        boolean excluded=false;
         for(String key:task.lists){
             var values=result.path(key);
             if(!values.isArray() || values.size()>50)throw invalid();
+            var verified=result.arrayNode();
             for(var value:values){
                 String quote=text(value,1000);
                 if(task==Task.JOB_ANALYSIS && !contains(offer,quote))throw invalid();
-                if(task==Task.CV_ANALYSIS && !key.equals("suggestions") && !contains(cv,quote))throw invalid();
+                if(task==Task.CV_ANALYSIS && !key.equals("suggestions") && !contains(cv,quote)){
+                    excluded=true;
+                    continue;
+                }
+                verified.add(quote);
             }
+            result.set(key,verified);
+        }
+        if(excluded){
+            result.put("summary","Analyse partielle. Les éléments impossibles à retrouver dans le CV ont été écartés.");
+            result.putArray("suggestions");
         }
         if(task==Task.CV_MATCHING)score(result,offer,cv);
         return result;

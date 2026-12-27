@@ -67,6 +67,12 @@ class AiTests extends DomainFixture {
         }
         assertThatThrownBy(()->CvText.parse(LetterDocx.export(""),WORD)).hasMessageContaining("exploitable");
         var validator=new ResultValidator(json);
+        var partial=json.createObjectNode().put("summary","Bilan à vérifier");
+        Task.CV_ANALYSIS.lists.forEach(k->partial.putArray(k));
+        partial.withArray("skills").add("Java").add("Compétence absente");
+        var filtered=validator.parse(Task.CV_ANALYSIS,partial.toString(),"",CV);
+        assertThat(filtered.get("skills").size()).isOne();
+        assertThat(filtered.get("summary").asText()).contains("partielle");
         String offer="Java SQL rigueur";
         assertThat(validator.parse(Task.CV_MATCHING,MATCH,offer,CV).get("score").asInt()).isEqualTo(50);
         assertThatThrownBy(()->validator.parse(Task.CV_MATCHING,MATCH,offer,"Sans preuve")).isInstanceOf(ResponseStatusException.class);
