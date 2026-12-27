@@ -22,7 +22,7 @@ async function request<T>(path: string, method: string, data?: Payload, jwt?: st
       ...(jwt && { Authorization: "Bearer " + jwt }),
     },
     body: data && JSON.stringify(data),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(path.startsWith("ai/") ? 190000 : 15000),
   }).catch(() => { throw new Error("Service inaccessible. Vérifiez votre connexion."); });
   const body = response.status === 204 ? undefined : await response.json().catch(() => null);
   if (!response.ok) {
@@ -36,6 +36,8 @@ async function request<T>(path: string, method: string, data?: Payload, jwt?: st
     const detail = path.startsWith("users/") || path.startsWith("auth/") ? undefined :
       response.status === 404 ? "Fiche introuvable." :
       [400,409].includes(response.status) ? body?.detail : undefined;
+    if(path.startsWith("ai/") && [400,429,502,503,504].includes(response.status))
+      throw new ApiError(response.status,body?.detail ?? "Service IA indisponible.");
     throw new ApiError(response.status, detail ?? messages[response.status] ?? "Une erreur est survenue.");
   }
   return body;
@@ -130,8 +132,12 @@ export function upload<T>(path:string, body:FormData, progress:(percent:number)=
 }
 
 export function fileBlob(id:string, preview=false) {
+  return privateFile("document-versions/"+id+(preview?"/preview":"/download"));
+}
+
+export function privateFile(path:string){
   return authenticated(async () => {
-    const response=await fetch(base+"/api/v1/document-versions/"+id+(preview?"/preview":"/download"),{
+    const response=await fetch(base+"/api/v1/"+path,{
       headers:{Authorization:"Bearer "+access},cache:"no-store"
     });
     if(!response.ok) throw new ApiError(response.status,"Fichier indisponible.");

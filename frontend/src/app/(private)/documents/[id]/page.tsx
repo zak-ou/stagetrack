@@ -33,6 +33,7 @@ export default function Detail(){
         <h2 className="text-xl font-bold">Version {active.versionNumber} · {active.originalFileName}</h2>
         {active.mimeType==="application/pdf"?<Preview key={active.id} id={active.id}/>:<p>La prévisualisation est disponible pour les PDF.</p>}
         <Download id={active.id} name={active.originalFileName}/>
+        {item.type==="CV"&&!item.archivedAt&&<Link className="primary" href={"/ai/cv-matching?mode=cv-analysis&doc="+item.id+"&version="+active.id}>Analyser cette version du CV</Link>}
       </section>
       <aside className="grid gap-4 min-w-0">
         {!item.archivedAt&&<>

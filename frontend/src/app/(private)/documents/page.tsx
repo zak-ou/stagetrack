@@ -45,6 +45,7 @@ export default function Library(){
         <div className="flex-1 min-w-40">
           <span className="text-xs font-bold text-teal-800 bg-teal-50 rounded-lg py-1 px-2">{labels[doc.type]}</span>
           <h2 className="mt-3 text-lg font-bold hover:underline"><Link href={"/documents/"+doc.id}>{doc.name}</Link></h2>
+          {doc.type==="CV"&&!doc.archivedAt&&<Link className="text-teal-800 underline" href={"/ai/cv-matching?mode=cv-analysis&doc="+doc.id}>Analyser mon CV</Link>}
         </div>
         <div className="text-sm text-slate-600">Version {doc.versionNumber} · {size(doc.sizeBytes)} · {date(doc.updatedAt)}
           <p className="mt-1">{doc.applicationCount} candidature{doc.applicationCount===1?"":"s"}</p></div>

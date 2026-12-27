@@ -90,6 +90,17 @@ export function RecordPage({kind,id}: {kind:Kind;id:string}) {
     </div>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
+    {kind==="offers" && <div className="flex gap-2 flex-wrap">
+      <Link className="secondary" href={"/ai/cv-matching?mode=job-analysis&offer="+id}>Analyser l’offre</Link>
+      <Link className="secondary" href={"/ai/cv-matching?offer="+id}>Comparer avec mon CV</Link>
+      <Link className="secondary" href={"/ai/generations?offer="+id}>Générer une lettre de motivation</Link>
+      <Link className="secondary" href={"/ai/interview-preparation?offer="+id}>Préparer un entretien</Link>
+    </div>}
+    {kind==="applications" && <div className="flex gap-2 flex-wrap">
+      <Link className="secondary" href={"/ai/generations?type=FOLLOW_UP&app="+id}>Générer une relance</Link>
+      <Link className="secondary" href={"/ai-assistant?app="+id}>Obtenir des recommandations</Link>
+      <Link className="secondary" href={"/ai/interview-preparation?app="+id}>Préparer mon entretien</Link>
+    </div>}
     <dl className="panel grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {[...fields[kind],"createdAt","updatedAt"].filter(k=>!["title","status","name"].includes(k)).map(k =>
         <div key={k} className={["description","notes"].includes(k) ? "col-span-full" : "min-w-0"}>
