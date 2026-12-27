@@ -69,7 +69,7 @@ public class Advisor {
             || (task!=Task.JOB_ANALYSIS)!=(input.documentVersionId()!=null))
             throw Inputs.bad("Sélectionnez les sources correspondant à cette analyse.");
         var data=context(user,null,input.jobOfferId());
-        if(input.jobOfferId()!=null && data.path("offer").asText().length()<12)
+        if(input.jobOfferId()!=null && data.path("offer").asText().lines().count()<2)
             throw Inputs.bad("Complétez la description ou les compétences de l’offre.");
         version(user,input,data);
         return history.save(user,input,task,ai.run(user,task,data).toString());
@@ -85,6 +85,14 @@ public class Advisor {
         version(user,input,data);
         String type=letter?"COVER_LETTER":input.type().name();
         data.put("type",type).put("language",input.language().name()).put("tone",input.tone().name());
+        if(!letter)data.put("objectif",switch(input.type()){
+            case APPLICATION_EMAIL -> "Présenter ma candidature au poste par email.";
+            case FOLLOW_UP -> "Demander poliment des nouvelles de ma candidature.";
+            case LINKEDIN_MESSAGE -> "Prise de contact LinkedIn courte.";
+            case THANK_YOU_MESSAGE -> "Remercier après un entretien.";
+            case INQUIRY -> "Demander des informations sur le poste.";
+            case SPONTANEOUS -> "Proposer ma candidature spontanée.";
+        });
         if(input.question()!=null)data.put("question",CvText.redact(input.question()));
         var profile=users.active(user,false).orElseThrow(Inputs::missing);
         String draft=ai.run(user,letter?Task.COVER_LETTER:Task.MESSAGE,data).get("content").asText();
@@ -141,9 +149,10 @@ public class Advisor {
         String question=input.question();
         if(question==null || question.isBlank())throw Inputs.bad("Saisissez un message.");
         var thread=view.conversation();
+        if(!interview && input.documentVersionId()!=null)documents.version(user,input.documentVersionId());
+        var data=interview?context(user,thread.applicationId(),thread.jobOfferId()):context(user,input.applicationId(),input.jobOfferId());
         String reply=interview?null:local(user,input,question);
         if(reply==null){
-            var data=interview?context(user,thread.applicationId(),thread.jobOfferId()):context(user,input.applicationId(),input.jobOfferId());
             if(interview)data.put("category",thread.category()).put("difficulty",thread.difficulty());
             else version(user,input,data);
             var messages=data.putArray("history");

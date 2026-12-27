@@ -15,8 +15,8 @@ public enum Task {
         MISSING si la compétence n'est pas mentionnée, UNKNOWN si non vérifiable. N'attribue aucun score.
         Justifie chaque conseil par une exigence citée. Ne fabrique pas d'expérience.
         ""","","experience strengths suggestions"),
-    COVER_LETTER("Rédige une lettre de motivation complète en texte simple pour ce poste, sans inventer de faits. Ne signe pas, le serveur signe.","content",""),
-    MESSAGE("Rédige uniquement le message professionnel correspondant au type demandé, en texte simple. Ne signe pas, le serveur signe.","content",""),
+    COVER_LETTER("Rédige une lettre de motivation prête à relire à la première personne. Adresse-toi au recruteur. Relie chaque affirmation concernant le candidat à un élément du CV. Si un élément manque, omets-le. Ne signe pas, le serveur signe.","content",""),
+    MESSAGE("Écris le message final du candidat à la première personne, adressé directement au recruteur. Commence par Bonjour ou Hello. Termine par une formule de politesse. Aucun commentaire, résumé ni signature. N’affirme aucune compétence ou expérience si elle n’est pas citée dans le CV.","content",""),
     INTERVIEW("Prépare l'entretien au niveau et dans la catégorie choisis. Fournis les quatre séries de questions, des conseils et la première question de simulation.",
         "question","technical behavioral hr projects tips"),
     ANSWER("Évalue la dernière réponse en lien avec la question précédente. Explique les points forts et les pistes de progrès puis pose une nouvelle question adaptée.",
