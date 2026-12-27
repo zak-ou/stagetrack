@@ -58,3 +58,7 @@ FileStorageService sépare le stockage privé des contrôleurs et du modèle JDB
 ## Extension Chrome
 
 L’extension MV3 effectue une lecture locale de l’onglet actif lors de l’ouverture de la popup. Le script de contenu utilise les stratégies JSON-LD, LinkedIn, Indeed et générique. Seul le service worker dialogue avec Spring. Le rôle CAPTURE limite le JWT aux deux opérations de capture. Le module extension réutilise Sessions et les services métier du monolithe. Voir [le flux d’autorisation et les permissions](CHROME_EXTENSION.md).
+
+## Assistant IA
+
+Le module [ai](AI.md) ne dispose d’aucun outil d’écriture métier. Advisor sélectionne le contexte du compte, Inference réserve une unité de quota et AIProvider effectue l’appel HTTP hors transaction. ResultValidator contrôle la réponse et calcule les scores. Les réponses validées sont conservées dans les tables privées V16. La bibliothèque reçoit les lettres via le formulaire multipart existant après validation explicite.

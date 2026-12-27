@@ -22,7 +22,7 @@ public class EventRepository {
             .params(owner,id).query(CalendarEvent.class).optional().orElseThrow(Inputs::missing);
     }
 
-    Page<CalendarEvent> list(UUID owner, Map<String,String> params) {
+    public Page<CalendarEvent> list(UUID owner, Map<String,String> params) {
         var query = new AgendaQuery(db,owner,params,"stagetrack.calendar_events r")
             .where("r.deleted_at IS NULL").period("r.start_at","r.end_at")
             .filter("type","r.type",CalendarEvent.Type.class).filter("status","r.status",CalendarEvent.Status.class);

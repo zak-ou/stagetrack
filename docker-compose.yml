@@ -1,4 +1,9 @@
 services:
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.11.10
+    volumes: ["ollama:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
   minio:
     profiles: [s3]
     image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
@@ -31,6 +36,13 @@ services:
       <<: *database
       DB_HOST: db
       DOCUMENTS_PATH: /data/documents
+      AI_PROVIDER: ${AI_PROVIDER:-OLLAMA}
+      AI_ENDPOINT: ${AI_ENDPOINT:-http://ollama:11434}
+      AI_MODEL: ${AI_MODEL:-qwen2.5:3b}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-90}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-1400}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-30}
       DOCUMENTS_STORAGE: ${DOCUMENTS_STORAGE:-local}
       DOCUMENTS_ENDPOINT: ${DOCUMENTS_ENDPOINT:-http://minio:9000}
       DOCUMENTS_BUCKET: ${DOCUMENTS_BUCKET:-stagetrack}
@@ -62,3 +74,4 @@ volumes:
   pgdata:
   documents:
   miniodata:
+  ollama:
