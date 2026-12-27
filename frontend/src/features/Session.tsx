@@ -48,12 +48,19 @@ export function PrivateArea({ children }: { children: React.ReactNode }) {
   </main>;
 
   return <Session.Provider value={{user, save}}>
-    <header className="bg-slate-950 text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-5">
+    <header className="workspace-bar">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <Brand/>
-        <nav className="order-3 flex w-full gap-x-4 gap-y-2 text-sm flex-wrap xl:order-none xl:w-auto">
-          {links.map(([href, title]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-            className="border-b-2 border-transparent pb-1 aria-[current=page]:border-teal-300 aria-[current=page]:text-teal-300">{title}</Link>)}
+        <nav aria-label="Espace personnel" className="order-3 w-full">
+          {links.map(([href, title]) => <Link key={href} href={href} aria-current={path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined}
+            ref={node => {
+              if (node && node.hasAttribute("aria-current") && node.parentElement) {
+                const nav = node.parentElement;
+                if (nav.scrollWidth > nav.clientWidth) {
+                  nav.scrollLeft = node.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - 16;
+                }
+              }
+            }}>{title}</Link>)}
         </nav>
         <div className="flex items-center gap-4"><Bell/>
         <button className="text-sm hover:text-teal-300" disabled={busy} onClick={exit}>
