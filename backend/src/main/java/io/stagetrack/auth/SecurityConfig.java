@@ -77,6 +77,7 @@ class SecurityConfig {
                 .requestMatchers("/api/v1/extension/authorize","/api/v1/extension/sessions/**").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/users/me", "/api/v1/users/me/password").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/companies/**", "/api/v1/contacts/**", "/api/v1/job-offers/**",
+                    "/api/v1/ai/**",
                     "/api/v1/documents/**", "/api/v1/document-versions/**",
                     "/api/v1/applications/**", "/api/v1/dashboard/**", "/api/v1/events/**",
                     "/api/v1/reminders/**", "/api/v1/notifications/**").hasAnyRole("USER","ADMIN")
