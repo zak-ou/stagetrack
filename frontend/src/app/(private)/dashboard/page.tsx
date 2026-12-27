@@ -13,7 +13,7 @@ import { ConversionFunnel, Ranking } from "../../../features/dashboard/component
 import { RecentActivity } from "../../../features/dashboard/components/RecentActivity";
 import { choices } from "../../../features/tracking/model";
 
-const palette = ["#0d9488","#2563eb","#d97706","#8251ce","#0891b2","#059669","#e05263","#0d9488","#0d9488"];
+const palette = ["#3ecf8e","#69a2ff","#d97706","#b88bfe","#0891b2","#059669","#e05263","#3ecf8e","#3ecf8e"];
 
 function Panel({title,children}: {title:string;children:React.ReactNode}) {
   return <section className="panel"><h2 className="mb-5 text-lg font-bold">{title}</h2>{children}</section>;
@@ -29,7 +29,7 @@ export default function Dashboard() {
   const {data,error,retry} = useDashboard(query);
 
   return <div className="grid gap-6">
-    <section className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8">
+    <section className="overview">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="wrap-anywhere">Bonjour, {user.firstName} !</h1>
         <Link className="text-sm text-teal-200 underline-offset-4 hover:underline" href="/settings/profile">Voir mon profil</Link>
@@ -64,7 +64,7 @@ export default function Dashboard() {
       !data ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3" aria-label="Chargement des statistiques">
         {Array.from({length:9},(_,i)=><div key={i} className="skeleton h-28"/>)}
       </div> : <>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <dl className="metrics grid grid-cols-2 md:grid-cols-3">
           {(Object.keys(indicators) as (keyof typeof indicators)[]).map((key,i)=>
             <StatCard key={key} label={indicators[key]} value={data.summary[key]} color={palette[i]} percent={key.endsWith("Rate")}/>)}
         </dl>
