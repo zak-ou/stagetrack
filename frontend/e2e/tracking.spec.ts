@@ -66,13 +66,15 @@ test("company, contact, offer, linked and spontaneous applications", async ({pag
   await page.getByLabel("Mode de travail").selectOption("REMOTE");
   await expect(page.getByRole("link",{name:"Stage Java"})).toBeVisible();
   await page.setViewportSize({width:375,height:820});
-  await link("Candidatures");
+  await page.getByRole("button",{name:"Ouvrir le menu"}).click();
+  await page.getByRole("dialog",{name:"Navigation"}).getByRole("link",{name:"Candidatures"}).click();
   await link("+ Nouvelle candidature");
   await field("companyId").selectOption(company);
   await field("title").fill("Spontanée mobile");
   await submit();
   await expect(page.getByText("Candidature spontanée",{exact:true})).toBeVisible();
-  await link("Candidatures");
+  await page.getByRole("button",{name:"Ouvrir le menu"}).click();
+  await page.getByRole("dialog",{name:"Navigation"}).getByRole("link",{name:"Candidatures"}).click();
   await page.getByRole("searchbox").fill("mobile");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("Spontanée mobile");
